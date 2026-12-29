@@ -33,3 +33,6 @@ One package does one job. There is no `utils` package.
 - `bun run gate`: typecheck, lint, tests, and an install of the packed packages.
 - One branch per PR; create it with `git switch -c`. PR titles follow Conventional Commits.
 - Only the owner merges and publishes.
+- Release: raise the version in a PR; after the merge the owner runs the `release` workflow on
+  `main` (npm trusted publishing). A new package: first version by hand, then add it to
+  `release.yml` and set its trusted publisher on npm.
