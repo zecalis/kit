@@ -2,6 +2,7 @@
 
 ```bash
 bun install
+(cd packages/shots && bunx playwright install chromium) # once, for its tests
 bun run gate
 ```
 

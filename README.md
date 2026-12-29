@@ -7,11 +7,13 @@ welcome to use them, but we do not promise support or a stable API before 1.0.
 | ------------------------------------------ | -------------------------------------------------------------------------- |
 | [`@zecalis/money`](packages/money)         | Exact amounts as strings and `Decimal`: validate, add, round to two places |
 | [`@zecalis/thai-date`](packages/thai-date) | Bangkok dates and times, Buddhist years, Thai digits and month names       |
+| [`@zecalis/shots`](packages/shots)         | Pictures of every page of a web app, and what is wrong with each page      |
 
 ## Work on it
 
 ```bash
 bun install
+(cd packages/shots && bunx playwright install chromium) # once, for its tests
 bun run gate
 ```
 
