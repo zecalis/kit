@@ -9,7 +9,7 @@ on:
         description: Package to publish
         required: true
         type: choice
-        options: [money, thai-date]
+        options: [money, shots, thai-date]
 
 permissions:
   contents: read
