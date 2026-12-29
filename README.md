@@ -3,10 +3,10 @@
 Small TypeScript packages shared by zecalis projects. We build them for our own use: you are
 welcome to use them, but we do not promise support or a stable API before 1.0.
 
-| Package | What it does |
-|---|---|
-| [`@zecalis/money`](packages/money) | Exact amounts as strings and `Decimal`: validate, add, round to two places |
-| [`@zecalis/thai-date`](packages/thai-date) | Bangkok dates and times, Buddhist years, Thai digits and month names |
+| Package                                    | What it does                                                               |
+| ------------------------------------------ | -------------------------------------------------------------------------- |
+| [`@zecalis/money`](packages/money)         | Exact amounts as strings and `Decimal`: validate, add, round to two places |
+| [`@zecalis/thai-date`](packages/thai-date) | Bangkok dates and times, Buddhist years, Thai digits and month names       |
 
 ## Work on it
 
