@@ -1,0 +1,42 @@
+{
+  "name": "@zecalis/money",
+  "version": "0.1.0",
+  "description": "Exact money as strings and Decimal: validate, add and round to two places",
+  "keywords": [
+    "money",
+    "decimal",
+    "zod"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zecalis/kit.git",
+    "directory": "packages/money"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "bun run build"
+  },
+  "peerDependencies": {
+    "decimal.js": "^10.6.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "decimal.js": "10.6.0",
+    "zod": "4.6.5"
+  }
+}
