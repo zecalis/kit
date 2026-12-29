@@ -1,0 +1,41 @@
+{
+  "name": "@zecalis/thai-date",
+  "version": "0.1.0",
+  "description": "Bangkok dates and times: Buddhist years, Thai digits and Thai month names",
+  "keywords": [
+    "thai",
+    "date",
+    "bangkok",
+    "buddhist-era"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zecalis/kit.git",
+    "directory": "packages/thai-date"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "bun run build"
+  },
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "zod": "4.6.5"
+  }
+}
