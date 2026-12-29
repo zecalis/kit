@@ -1,0 +1,41 @@
+{
+  "name": "@zecalis/shots",
+  "version": "0.1.0",
+  "description": "Pictures of every page of a web app, phone and desktop, that also say what is wrong with the page",
+  "keywords": [
+    "playwright",
+    "screenshot",
+    "testing"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zecalis/kit.git",
+    "directory": "packages/shots"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "bun run build"
+  },
+  "peerDependencies": {
+    "playwright": "^1.63.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "playwright": "1.63.0"
+  }
+}
