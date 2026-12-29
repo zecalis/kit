@@ -1,0 +1,70 @@
+# Publishes one package to npm by trusted publishing (OIDC): no stored token.
+# npm trusts this file name and the `npm` environment; renaming either breaks publishing.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package to publish
+        required: true
+        type: choice
+        options: [money, thai-date]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.package }}
+  cancel-in-progress: false
+
+env:
+  PACKAGE: ${{ inputs.package }}
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only from main
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::release runs on main only"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Refuse a version that is already on npm
+        run: |
+          version=$(jq -er .version "packages/$PACKAGE/package.json")
+          status=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@zecalis/$PACKAGE/$version")
+          case "$status" in
+            404) echo "@zecalis/$PACKAGE@$version is new" ;;
+            200) echo "::error::@zecalis/$PACKAGE@$version is already on npm"; exit 1 ;;
+            *) echo "::error::npm registry answered $status"; exit 1 ;;
+          esac
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: bun install --frozen-lockfile
+      - run: bun run gate
+
+  publish:
+    needs: gate
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # prepack builds with Bun
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      # trusted publishing needs npm >= 11.5.1 and Node >= 22.14; Node 24 has both
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: bun install --frozen-lockfile
+      - name: Publish
+        run: |
+          cd "packages/$PACKAGE"
+          npm publish --access public
