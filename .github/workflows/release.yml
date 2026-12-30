@@ -9,7 +9,14 @@ on:
         description: Package to publish
         required: true
         type: choice
-        options: [drizzle-bulk-insert, money, shots, thai-date]
+        options:
+          [
+            better-auth-hashed-sessions,
+            drizzle-bulk-insert,
+            money,
+            shots,
+            thai-date,
+          ]
 
 permissions:
   contents: read

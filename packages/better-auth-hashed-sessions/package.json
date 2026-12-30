@@ -1,6 +1,6 @@
 {
   "name": "@zecalis/better-auth-hashed-sessions",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Keep only a hash of better-auth session tokens in the database",
   "keywords": [
     "better-auth",

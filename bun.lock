@@ -12,7 +12,7 @@
     },
     "packages/better-auth-hashed-sessions": {
       "name": "@zecalis/better-auth-hashed-sessions",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "devDependencies": {
         "@better-auth/drizzle-adapter": "1.7.6",
         "@electric-sql/pglite": "0.6.4",
