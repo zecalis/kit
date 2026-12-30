@@ -122,8 +122,15 @@ export async function insertRows<T extends PgTable>(
 }
 
 export type ParameterGuardOptions = {
-  /** Called for a statement over the limit. What it throws stops the statement. */
-  onExceeded: (statement: { sql: string; parameters: number }) => void;
+  /**
+   * What happens to a statement over the limit. `"throw"` stops it, for tests.
+   * `"warn"` lets it run and logs it once, however many rows it holds. A
+   * function is called each time, and what it throws stops the statement.
+   */
+  onExceeded:
+    | "throw"
+    | "warn"
+    | ((statement: { sql: string; parameters: number }) => void);
   /** The most parameters allowed, 1 to 65,535. Default 10,000. */
   maxParameters?: number;
   /** Another logger, which still gets every statement, before `onExceeded`. */
@@ -135,14 +142,37 @@ export type ParameterGuardOptions = {
  * handler gets the count, never the values.
  */
 export function parameterGuard(options: ParameterGuardOptions): Logger {
-  const { onExceeded, logger } = options;
+  const { logger } = options;
   const max = checkMax(options.maxParameters);
+  const onExceeded =
+    typeof options.onExceeded === "function"
+      ? options.onExceeded
+      : report(options.onExceeded, max);
   return {
     logQuery(query, params) {
       logger?.logQuery(query, params);
       if (params.length > max)
         onExceeded({ sql: query, parameters: params.length });
     },
+  };
+}
+
+/** How many statements `"warn"` remembers, and how much of each. */
+const REMEMBERED = 500;
+const KEY_LENGTH = 2_000;
+
+function report(mode: "throw" | "warn", max: number) {
+  const warned = new Set<string>();
+  return ({ sql, parameters }: { sql: string; parameters: number }) => {
+    const message = `a statement has ${parameters} parameters, over the limit of ${max}: ${sql.slice(0, 300)}`;
+    if (mode === "throw") throw new Error(message);
+    // its different words in order: more rows only repeat them
+    const words = new Set(sql.split(/[\s,()]+|\$\d+/));
+    const key = [...words].join(" ").slice(0, KEY_LENGTH);
+    if (warned.has(key)) return;
+    if (warned.size === REMEMBERED) warned.clear();
+    warned.add(key);
+    console.warn(message);
   };
 }
 

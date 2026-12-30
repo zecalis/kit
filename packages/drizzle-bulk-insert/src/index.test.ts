@@ -1,6 +1,6 @@
-import { afterAll, beforeEach, describe, expect, test } from "bun:test";
+import { afterAll, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { PGlite } from "@electric-sql/pglite";
-import { asc, eq, type Logger, sql } from "drizzle-orm";
+import { asc, eq, inArray, type Logger, sql } from "drizzle-orm";
 import {
   bigint,
   customType,
@@ -82,6 +82,7 @@ const many = (count: number, from = 0) =>
     note: "x",
     tag: "y",
   }));
+const ids = (count: number) => Array.from({ length: count }, (_, i) => i);
 const stored = () => db.select().from(items).orderBy(asc(items.id));
 
 describe("batches", () => {
@@ -385,6 +386,71 @@ describe("parameterGuard", () => {
     expect(direct).toBe("Error: 12 parameters");
     expect(inserts()).toEqual([8, 8, 12]);
     expect(await stored()).toEqual(many(4));
+  });
+
+  test('"throw" stops the statement, without its values', async () => {
+    const guarded = drizzle({
+      client,
+      logger: parameterGuard({ maxParameters: 8, onExceeded: "throw" }),
+    });
+    await guarded.insert(items).values(many(2));
+    const error = await guarded.insert(items).values(many(3, 2)).catch(String);
+    expect(error).toStartWith(
+      'Error: a statement has 12 parameters, over the limit of 8: insert into "items"',
+    );
+    expect(error).not.toContain("n2");
+    expect(await stored()).toEqual(many(2));
+  });
+
+  test('"warn" lets it run and logs each statement once, whatever its rows', async () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const guarded = drizzle({
+        client,
+        logger: parameterGuard({ maxParameters: 8, onExceeded: "warn" }),
+      });
+      const note = sql<string>`upper(${"secret"}::text)`;
+      let from = 0;
+      for (const rows of [3, 3, 4, 50]) {
+        await guarded.insert(items).values(many(rows, from));
+        from += rows;
+      }
+      expect(warn).toHaveBeenCalledTimes(1);
+      // other statements on the same table, each with its own row counts
+      for (const rows of [5, 6]) {
+        await guarded
+          .insert(items)
+          .values(many(rows, from).map((row) => ({ ...row, note })));
+        from += rows;
+      }
+      expect(warn).toHaveBeenCalledTimes(2);
+      for (const size of [9, 10])
+        await guarded
+          .select()
+          .from(items)
+          .where(inArray(items.id, ids(size)));
+      expect(warn).toHaveBeenCalledTimes(3);
+      expect(warn.mock.calls.join()).not.toContain("secret");
+      expect(await db.$count(items)).toBe(from);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  test('"warn" does not remember without end', () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const guard = parameterGuard({ maxParameters: 1, onExceeded: "warn" });
+      const log = (i: number) => guard.logQuery(`select t${i}`, [1, 2]);
+      for (let i = 0; i < 500; i++) log(i);
+      log(0);
+      expect(warn).toHaveBeenCalledTimes(500);
+      log(500);
+      log(0); // forgotten, so said again
+      expect(warn).toHaveBeenCalledTimes(502);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   test("refuses a limit Postgres does not take", () => {
