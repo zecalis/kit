@@ -1,0 +1,42 @@
+{
+  "name": "@zecalis/drizzle-bulk-insert",
+  "version": "0.1.0",
+  "description": "Insert any number of rows into Postgres with Drizzle, and catch statements with too many parameters",
+  "keywords": [
+    "drizzle",
+    "drizzle-orm",
+    "postgres",
+    "bulk-insert"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zecalis/kit.git",
+    "directory": "packages/drizzle-bulk-insert"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "bun run build"
+  },
+  "peerDependencies": {
+    "drizzle-orm": "^1.0.0-rc.4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "drizzle-orm": "1.0.0-rc.4"
+  }
+}
