@@ -1,0 +1,44 @@
+{
+  "name": "@zecalis/better-auth-hashed-sessions",
+  "version": "0.1.0",
+  "description": "Keep only a hash of better-auth session tokens in the database",
+  "keywords": [
+    "better-auth",
+    "session",
+    "token",
+    "hash"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zecalis/kit.git",
+    "directory": "packages/better-auth-hashed-sessions"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "bun run build"
+  },
+  "peerDependencies": {
+    "better-auth": "~1.7.6"
+  },
+  "devDependencies": {
+    "@better-auth/drizzle-adapter": "1.7.6",
+    "@electric-sql/pglite": "0.6.4",
+    "better-auth": "1.7.6",
+    "drizzle-orm": "1.0.0-rc.4"
+  }
+}
