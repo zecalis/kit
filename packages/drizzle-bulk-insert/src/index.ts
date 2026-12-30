@@ -25,6 +25,12 @@ import type { SelectResultFields } from "drizzle-orm/query-builders/select.types
 const POSTGRES_MAX = 65_535;
 const DEFAULT_MAX = 10_000;
 
+/** A Drizzle database or transaction; one narrowed to `insert` will do. */
+export type Inserter = Pick<
+  PgAsyncDatabase<PgQueryResultHKT, AnyRelations>,
+  "insert"
+>;
+
 type Conflict<T extends PgTable> =
   | {
       /** `true`, or the target. Of two rows with one key, the first is kept. */
@@ -52,13 +58,13 @@ export type InsertRowsOptions<T extends PgTable> = Conflict<T> & {
  * database, the statements before a failed one stay written.
  */
 export async function insertRows<T extends PgTable>(
-  tx: PgAsyncDatabase<PgQueryResultHKT, AnyRelations>,
+  tx: Inserter,
   table: T,
   rows: readonly PgInsertValue<T>[],
   options?: InsertRowsOptions<T> & { returning?: undefined },
 ): Promise<void>;
 export async function insertRows<T extends PgTable>(
-  tx: PgAsyncDatabase<PgQueryResultHKT, AnyRelations>,
+  tx: Inserter,
   table: T,
   rows: readonly PgInsertValue<T>[],
   options: InsertRowsOptions<T> & { returning: true },
@@ -67,13 +73,13 @@ export async function insertRows<
   T extends PgTable,
   F extends SelectedFieldsFlat,
 >(
-  tx: PgAsyncDatabase<PgQueryResultHKT, AnyRelations>,
+  tx: Inserter,
   table: T,
   rows: readonly PgInsertValue<T>[],
   options: InsertRowsOptions<T> & { returning: F },
 ): Promise<SelectResultFields<F>[]>;
 export async function insertRows<T extends PgTable>(
-  tx: PgAsyncDatabase<PgQueryResultHKT, AnyRelations>,
+  tx: Inserter,
   table: T,
   rows: readonly PgInsertValue<T>[],
   options: InsertRowsOptions<T> & {

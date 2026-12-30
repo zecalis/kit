@@ -408,6 +408,11 @@ export function types() {
     // @ts-expect-error: not a column of the table
     onConflictDoUpdate: { target: items.id, set: { nope: "a" } },
   });
+  // a transaction narrowed to what an app lets its code use
+  type Narrow = Pick<typeof db, "select" | "insert" | "update" | "delete">;
+  const narrow = (tx: Narrow): Promise<{ id: number }[]> =>
+    insertRows(tx, items, rows, { returning: { id: items.id } });
+  db.transaction(narrow);
   // a helper that knows no table can pass one on
   return <T extends PgTable>(table: T, list: PgInsertValue<T>[]) =>
     insertRows(db, table, list);
