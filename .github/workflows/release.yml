@@ -9,7 +9,7 @@ on:
         description: Package to publish
         required: true
         type: choice
-        options: [money, shots, thai-date]
+        options: [drizzle-bulk-insert, money, shots, thai-date]
 
 permissions:
   contents: read
