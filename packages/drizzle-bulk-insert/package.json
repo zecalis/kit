@@ -1,6 +1,6 @@
 {
   "name": "@zecalis/drizzle-bulk-insert",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Insert any number of rows into Postgres with Drizzle, and catch statements with too many parameters",
   "keywords": [
     "drizzle",

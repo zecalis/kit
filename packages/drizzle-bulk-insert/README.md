@@ -11,9 +11,7 @@ import { sql } from "drizzle-orm";
 const db = drizzle({
   client,
   logger: parameterGuard({
-    onExceeded: ({ sql, parameters }) => {
-      throw new Error(`${parameters} parameters: ${sql.slice(0, 200)}`); // or log it
-    },
+    onExceeded: process.env.NODE_ENV === "test" ? "throw" : "warn",
   }),
 });
 
@@ -52,8 +50,15 @@ the statements before a failed one stay written.
 
 ## parameterGuard
 
-A Drizzle `logger`. Over `maxParameters` (default 10,000) it calls `onExceeded` with the statement
-text and the count, never the values. What `onExceeded` throws stops the statement before it reaches
-the database. Pass your own `logger` to keep it: it still gets every statement, values included.
+A Drizzle `logger` that acts on a statement over `maxParameters` (default 10,000). `onExceeded` is:
+
+- `"throw"`, for tests: the statement stops before it reaches the database.
+- `"warn"`, elsewhere: the statement runs, and `console.warn` names it once in the process, whatever
+  its number of rows. It remembers 500 statements, then starts again.
+- a function, called each time with the statement text and the count. What it throws stops the
+  statement.
+
+None of them is given the values. The app decides which one; the package reads no environment. Pass
+your own `logger` to keep it: it still gets every statement, values included.
 
 `drizzle-orm` is a peer dependency, from `1.0.0-rc.4`; 0.x is not supported. Postgres only.
