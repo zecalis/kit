@@ -36,10 +36,10 @@
     "better-auth": "~1.7.6"
   },
   "devDependencies": {
-    "@better-auth/drizzle-adapter": "1.7.16",
-    "@better-auth/utils": "0.5.1",
+    "@better-auth/drizzle-adapter": "1.7.32",
+    "@better-auth/utils": "0.5.3",
     "@electric-sql/pglite": "0.6.4",
-    "better-auth": "1.7.16",
-    "drizzle-orm": "1.0.0-rc.4"
+    "better-auth": "1.7.32",
+    "drizzle-orm": "1.0.0-rc.6"
   }
 }
